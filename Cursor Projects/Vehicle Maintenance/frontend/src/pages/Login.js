@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
 import { useTranslation } from 'react-i18next';
 
 const Login = () => {
@@ -18,13 +17,12 @@ const Login = () => {
     setError('');
     setLoading(true);
 
-    try {
-      const response = await api.post('/auth/login', { email, password });
-      login(response.data.user, response.data.token);
+    const result = await login(email, password);
+    
+    if (result.success) {
       navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
-    } finally {
+    } else {
+      setError(result.message);
       setLoading(false);
     }
   };
