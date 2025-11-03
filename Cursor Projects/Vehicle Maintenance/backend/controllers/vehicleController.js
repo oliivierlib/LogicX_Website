@@ -87,13 +87,13 @@ exports.createVehicle = async (req, res) => {
     }
 
     const vehicle = await Vehicle.create({
-      vin,
+      vin: vin || null,
       registration_number,
       make,
       model,
       year,
       mileage: mileage || 0,
-      fuel_type,
+      fuel_type: fuel_type || null,
       owner_id: finalOwnerId
     });
 
@@ -138,13 +138,13 @@ exports.updateVehicle = async (req, res) => {
     }
 
     await vehicle.update({
-      vin,
+      vin: vin || null,
       registration_number,
       make,
       model,
       year,
       mileage,
-      fuel_type
+      fuel_type: fuel_type || null
     });
 
     const updatedVehicle = await Vehicle.findByPk(id, {

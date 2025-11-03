@@ -10,7 +10,11 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: true,
       unique: true,
       validate: {
-        len: [17, 17]
+        isValidVin(value) {
+          if (value && value.length > 0 && value.length !== 17) {
+            throw new Error('VIN must be exactly 17 characters');
+          }
+        }
       }
     },
     registration_number: {
