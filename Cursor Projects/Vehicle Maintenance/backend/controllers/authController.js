@@ -54,23 +54,52 @@ exports.register = async (req, res) => {
 
 // Login with email and password
 exports.login = async (req, res) => {
+  console.log('🔐 LOGIN REQUEST RECEIVED');
+  console.log('   Body:', req.body);
+  console.log('   Email:', req.body.email);
+  
   try {
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      console.log('   ❌ Missing email or password');
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
+
+    console.log('   🔍 Looking for user:', email);
+    
     // Find user
     const user = await User.findOne({ where: { email } });
-    if (!user || !user.password_hash) {
+    
+    if (!user) {
+      console.log('   ❌ User not found');
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    
+    console.log('   ✓ User found:', user.email);
+    
+    if (!user.password_hash) {
+      console.log('   ❌ User has no password hash');
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    console.log('   🔑 Checking password...');
+    
     // Check password
     const isMatch = await bcrypt.compare(password, user.password_hash);
+    
     if (!isMatch) {
+      console.log('   ❌ Password mismatch');
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    console.log('   ✓ Password correct!');
+    console.log('   🎟️  Generating token...');
+    
     // Generate token
     const token = generateToken(user);
+
+    console.log('   ✅ Login successful for:', user.email);
 
     res.json({
       message: 'Login successful',
@@ -83,7 +112,7 @@ exports.login = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('❌ Login error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
